@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10111b">
+<title>GameHub</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0d0e16;--panel:#171925;--panel2:#202337;--text:#f4f5ff;--muted:#9da2bd;--purple:#8265ff;--cyan:#48d8d0;--line:#30334b;--red:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#28244c 0,#11121d 42%,#0d0e16 75%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:520px;margin:auto;padding:20px 16px 34px}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 24px}.brand{font-size:25px;font-weight:900;letter-spacing:.3px}.brand span{color:var(--purple)}.avatar{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,#8367ff,#48d8d0);display:grid;place-items:center;font-weight:900;color:#10111b}
+.balance{background:linear-gradient(120deg,#29234c,#1c2440);border:1px solid #48406e;border-radius:22px;padding:18px 20px;margin-bottom:22px;box-shadow:0 12px 35px #0004}.muted{color:var(--muted);font-size:13px}.coins{font-size:29px;font-weight:850;margin-top:5px}.coinrow{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:25px;margin:0 0 7px}h2{font-size:18px;margin:24px 0 12px}.sub{color:var(--muted);font-size:14px;line-height:1.45;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.tile{border:1px solid var(--line);background:linear-gradient(145deg,#1b1e2d,#151724);border-radius:19px;padding:16px 14px;text-align:left;color:var(--text);min-height:112px;cursor:pointer}.tile:active,.btn:active{transform:scale(.98)}.emoji{font-size:27px;margin-bottom:9px}.tile b{display:block;font-size:15px}.tile small{display:block;color:var(--muted);margin-top:4px}
+.btn{border:0;border-radius:16px;padding:15px 17px;font-weight:800;font-size:15px;color:white;background:linear-gradient(100deg,#795cff,#9b62ff);width:100%;cursor:pointer;margin-top:10px}.btn.secondary{background:#25283b;border:1px solid #3b3e57;color:#e8e9f5}.btn.cyan{background:linear-gradient(100deg,#22aaa8,#48d8d0);color:#07191a}.btn.danger{background:#442333;color:#ffb5c0;border:1px solid #713849}
+.row{display:flex;gap:9px}.row .btn{flex:1}.betrow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.bet{background:#202337;border:1px solid #383c55;color:#fff;border-radius:13px;padding:14px 5px;font-weight:800}.bet.active{background:#41346f;border-color:#9b83ff}
+.hidden{display:none!important}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}.status{text-align:center;color:var(--muted);padding:14px 0}.spinner{width:36px;height:36px;border:3px solid #3a3d56;border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite;margin:14px auto}@keyframes spin{to{transform:rotate(360deg)}}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:20px auto}.cell{aspect-ratio:1;border:1px solid #41445f;border-radius:16px;background:#202337;color:#fff;font-size:42px;font-weight:900}.cell.x{color:#9a83ff}.cell.o{color:#48d8d0}
+.choicegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}.choice{background:#22253a;border:1px solid #41445e;border-radius:16px;padding:18px 5px;color:#fff;font-size:26px}.choice small{display:block;font-size:11px;color:var(--muted);margin-top:6px}
+.result{text-align:center;padding:18px 4px}.result .big{font-size:48px}.footer{color:#777d9b;text-align:center;font-size:11px;margin-top:28px;line-height:1.5}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div class="brand">GAME<span>HUB</span></div><div class="avatar" id="avatar">G</div></header>
+<section id="home">
+ <div class="balance"><div class="coinrow"><div><div class="muted">ТВОЙ БАЛАНС</div><div class="coins" id="balance">— 🪙</div></div><div style="font-size:34px">💎</div></div></div>
+ <h1>Играй и побеждай</h1><div class="sub">Выбирай игру, находи соперников и зарабатывай виртуальные монеты.</div>
+ <div class="grid">
+  <button class="tile" onclick="openGame('dice')"><div class="emoji">🎲</div><b>Кости</b><small>Бросок против соперника</small></button>
+  <button class="tile" onclick="openGame('rps')"><div class="emoji">✊</div><b>Камень · Ножницы · Бумага</b><small>Выбери свой ход</small></button>
+  <button class="tile" onclick="openGame('coin')"><div class="emoji">🪙</div><b>Орёл или решка</b><small>Сделай прогноз</small></button>
+  <button class="tile" onclick="openGame('ttt')"><div class="emoji">⭕</div><b>Крестики-нолики</b><small>Собери три в ряд</small></button>
+ </div>
+ <div class="row" style="margin-top:14px"><button class="btn secondary" onclick="daily()">🎁 Ежедневный бонус</button><button class="btn secondary" onclick="profile()">👤 Профиль</button></div>
+ <div class="footer">GameHub · только виртуальные монеты, без вывода денег</div>
+</section>
+
+<section id="setup" class="hidden">
+ <button class="btn secondary" onclick="home()">← Назад</button>
+ <div class="card"><div class="muted">ВЫБРАННАЯ ИГРА</div><h1 id="gameTitle" style="margin-top:6px">Игра</h1><div class="sub" id="gameDesc"></div>
+ <h2 style="margin-top:12px">Выбери ставку</h2><div class="betrow" id="bets">
+ <button class="bet active" onclick="setBet(50)">50 🪙</button><button class="bet" onclick="setBet(100)">100 🪙</button><button class="bet" onclick="setBet(250)">250 🪙</button><button class="bet" onclick="setBet(500)">500 🪙</button><button class="bet" onclick="setBet(1000)">1000 🪙</button></div>
+ <button class="btn" onclick="findMatch()">⚡ Быстрый поиск</button>
+ <div class="muted" style="text-align:center;margin-top:10px">Если игрок не найдётся за 10 секунд, подключится бот.</div></div>
+</section>
+
+<section id="searching" class="hidden">
+ <div class="card status"><div class="spinner"></div><h1>Ищем соперника</h1><div class="sub" id="searchText">Подбираем игрока с такой же ставкой…</div><h1 id="countdown">10</h1><button class="btn danger" onclick="cancelSearch()">Отменить поиск</button></div>
+</section>
+
+<section id="play" class="hidden">
+ <button class="btn secondary" onclick="leaveGame()">← В меню</button>
+ <div class="card">
+  <div class="coinrow"><div><div class="muted">ТВОЙ СОПЕРНИК</div><b id="opponent">Игрок</b></div><div class="muted" id="betLabel">Ставка: 50 🪙</div></div>
+  <div id="gameArea"></div>
+ </div>
+</section>
+</div>
+<script>
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const initData=tg?.initData||"";
+let me=null, selectedGame="dice", selectedBet=50, activeGame=null, poller=null, searchPoll=null;
+const names={dice:"Кости",rps:"Камень · Ножницы · Бумага",coin:"Орёл или решка",ttt:"Крестики-нолики"};
+const desc={dice:"У каждого игрока бросаются две кости. Побеждает большая сумма.",rps:"Выбери камень, ножницы или бумагу. Твой выбор не будет сделан автоматически.",coin:"Выбери орла или решку. Затем подбросим монету.",ttt:"По очереди ставьте X и O. Побеждает тот, кто соберёт три символа в ряд."};
+function headers(){return {"Content-Type":"application/json","X-Telegram-Init-Data":initData}}
+async function api(path,body){let r=await fetch(path,{method:body?"POST":"GET",headers:headers(),body:body?JSON.stringify(body):undefined});let d=await r.json();if(!r.ok)throw Error(d.detail||"Ошибка сервера");return d}
+function show(id){["home","setup","searching","play"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function toast(t){if(tg?.showAlert)tg.showAlert(t);else alert(t)}
+async function init(){try{if(!initData){document.getElementById("home").innerHTML='<div class="card"><h1>Открой GameHub через Telegram</h1><p class="sub">Нажми /start в боте и выбери «Открыть GameHub».</p></div>';return}me=await api("/api/auth",{});updateBalance();document.getElementById("avatar").textContent=(me.name||"G").slice(0,1).toUpperCase();}catch(e){toast(e.message)}}
+function updateBalance(){document.getElementById("balance").textContent=me.balance+" 🪙"}
+function home(){clearInterval(polling);clearInterval(searchPoll);show("home");refreshMe()}
+async function refreshMe(){try{me=await api("/api/me");updateBalance()}catch(e){}}
+function openGame(g){selectedGame=g;selectedBet=50;document.getElementById("gameTitle").textContent=names[g];document.getElementById("gameDesc").textContent=desc[g];setBet(50);show("setup")}
+function setBet(n){selectedBet=n;document.querySelectorAll(".bet").forEach(b=>b.classList.toggle("active",parseInt(b.textContent)===n))}
+async function findMatch(){try{if(me.balance<selectedBet){toast("Недостаточно монет");return}let d=await api("/api/search",{game_type:selectedGame,bet:selectedBet});if(d.status==="matched"){activeGame=d.game;show("play");renderGame();startPolling()}else{show("searching");document.getElementById("countdown").textContent="10";searchPoll=setInterval(checkSearch,500)}}catch(e){toast(e.message)}}
+async function checkSearch(){try{let d=await api("/api/status");if(d.status==="matched"){clearInterval(searchPoll);activeGame=d.game;show("play");renderGame();startPolling()}else if(d.status==="searching"){document.getElementById("countdown").textContent=d.remaining??"…"}}catch(e){clearInterval(searchPoll);toast(e.message);show("home")}}
+async function cancelSearch(){clearInterval(searchPoll);try{await api("/api/cancel",{})}catch(e){}show("home")}
+let polling=null;
+function startPolling(){clearInterval(polling);polling=setInterval(async()=>{try{let d=await api("/api/game");if(d.game){activeGame=d.game;renderGame();if(activeGame.status==="finished"){clearInterval(polling);refreshMe()}}else{clearInterval(polling)}}catch(e){}},900)}
+function renderGame(){if(!activeGame)return;document.getElementById("opponent").textContent=activeGame.opponent+(activeGame.bot_game?" 🤖":"");document.getElementById("betLabel").textContent="Ставка: "+activeGame.bet+" 🪙";let a=document.getElementById("gameArea");
+if(activeGame.status==="finished"){let won=activeGame.winner===me.id;let draw=activeGame.winner===null;let title=draw?"Ничья":won?"Ты победил!":"Ты проиграл";let icon=draw?"🤝":won?"🏆":"💔";let extra=activeGame.type==="dice"&&activeGame.dice?`<p>Твой результат: ${activeGame.my_dice} · Соперник: ${activeGame.opponent_dice}</p>`:"";a.innerHTML=`<div class="result"><div class="big">${icon}</div><h1>${title}</h1><p class="sub">${draw?"Ставки возвращены":`Выплата: ${activeGame.payout} монет · комиссия: ${activeGame.fee}`}</p>${extra}<button class="btn" onclick="home()">В главное меню</button></div>`;return}
+if(activeGame.type==="dice"){a.innerHTML='<div class="result"><div class="big">🎲</div><h1>Бросаем кости…</h1><p class="sub">Результат скоро появится</p></div>';return}
+if(activeGame.type==="rps"){let labels={rock:"✊",paper:"✋",scissors:"✌️"};a.innerHTML=`<h2>Выбери свой ход</h2><div class="choicegrid">${Object.entries(labels).map(([k,v])=>`<button class="choice" onclick="makeMove('${k}')" ${activeGame.my_move?"disabled":""}>${v}<small>${({rock:"Камень",paper:"Бумага",scissors:"Ножницы"})[k]}</small></button>`).join("")}</div><div class="status">${activeGame.my_move?"Твой выбор сделан. Ждём соперника…":"Сделай выбор — соперник не увидит его заранее."}</div>`;return}
+if(activeGame.type==="coin"){a.innerHTML=`<h2>Что выпадет?</h2><div class="choicegrid"><button class="choice" onclick="makeMove('heads')" ${activeGame.my_move?"disabled":""}>🦅<small>Орёл</small></button><button class="choice" onclick="makeMove('tails')" ${activeGame.my_move?"disabled":""}>🌙<small>Решка</small></button></div><div class="status">${activeGame.my_move?"Прогноз принят. Ждём результат…":"Выбери сторону монеты."}</div>`;return}
+if(activeGame.type==="ttt"){let cells=activeGame.board.map((v,i)=>`<button class="cell ${v.toLowerCase()}" onclick="makeMove('${i}')" ${v||activeGame.turn!==me.id?"disabled":""}>${v}</button>`).join("");a.innerHTML=`<div class="status">${activeGame.turn===me.id?"Твой ход": "Ход соперника"} · Ты играешь за ${activeGame.my_symbol}</div><div class="board">${cells}</div>`;return}}
+async function makeMove(m){try{let d=await api("/api/move",{move:m});activeGame=d.game;renderGame();if(activeGame.status==="finished"){clearInterval(polling);refreshMe()}}catch(e){toast(e.message)}}
+async function leaveGame(){if(activeGame?.status==="playing"){toast("Сначала закончи текущую игру.");return}home()}
+async function daily(){try{let d=await api("/api/daily",{});me.balance=d.balance;updateBalance();toast(d.message)}catch(e){toast(e.message)}}
+function profile(){toast(`Игрок: ${me?.name||"—"}\nБаланс: ${me?.balance??"—"} монет\nМонеты виртуальные.`)}
+init();
+</script></body></html>
